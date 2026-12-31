@@ -1,7 +1,7 @@
 'use strict';
 // Formatos, montagem de elementos e o gráfico de linha em SVG. Sem dependências.
 
-const PERIODOS = { daily: '24 horas', weekly: '7 dias', monthly: '30 dias', '6months': '6 meses' };
+const PERIODOS = { daily: '24 horas', weekly: '7 dias', biweekly: '14 dias', monthly: '30 dias', '6months': '6 meses' };
 const UNIDADES = ['B', 'KB', 'MB', 'GB', 'TB'];
 
 // ---------- formatos ----------
@@ -57,7 +57,7 @@ function passoLimpo(maximo, partes) {
 function marcasX(periodo, t0, t1) {
   const d = new Date(t0), marcas = [];
   const andar = {
-    daily: () => d.setHours(d.getHours() + 4), weekly: () => d.setDate(d.getDate() + 1),
+    daily: () => d.setHours(d.getHours() + 4), weekly: () => d.setDate(d.getDate() + 1), biweekly: () => d.setDate(d.getDate() + 2),
     monthly: () => d.setDate(d.getDate() + 5), '6months': () => d.setMonth(d.getMonth() + 1),
   }[periodo];
   if (periodo === 'daily') d.setHours(Math.ceil((d.getHours() + 1) / 4) * 4, 0, 0, 0);
@@ -81,7 +81,7 @@ class Grafico {
   // series: [{ nome, valor(ponto) }], no máximo duas.
   // opcoes: porcento, referencia() -> { valor, nome }, nota(), extras (só na dica e na tabela), escolher(series, pontos)
   constructor(titulo, series, formato, opcoes = {}) {
-    Object.assign(this, { todas: series, series, formato, opcoes, pontos: [], irmaos: [this] });
+    Object.assign(this, { todas: series, series, extras: [], formato, opcoes, pontos: [], irmaos: [this] });
     this.area = el('div', 'area');
     this.area.tabIndex = 0;
     this.area.setAttribute('role', 'group');
@@ -109,6 +109,7 @@ class Grafico {
     const L = this.area.clientWidth, A = this.area.clientHeight;
     if (!L) return;
     this.series = this.opcoes.escolher?.(this.todas, pontos) ?? this.todas;
+    this.extras = (this.opcoes.extras ?? []).filter(s => pontos.some(p => s.valor(p) != null));
     this.legenda.replaceChildren(...(this.series.length > 1
       ? this.series.map((s, i) => el('span', '', el('i', 'risco s' + (i + 1)), s.nome)) : []));
     this.nota.textContent = this.opcoes.nota?.(pontos) ?? '';
@@ -202,7 +203,7 @@ class Grafico {
     const linha = (s, risco) => el('div', '', risco, el('strong', '', this.formato(s.valor(p))), s.nome);
     this.dica.replaceChildren(el('p', '', quando(p.timestamp * 1000)),
       ...this.series.map((s, n) => linha(s, el('i', 'risco s' + (n + 1)))),
-      ...(this.opcoes.extras ?? []).map(s => linha(s)));
+      ...this.extras.map(s => linha(s)));
     const ref = this.opcoes.referencia?.();
     if (ref) this.dica.append(el('p', '', ref.nome));
     this.dica.hidden = false;
@@ -213,7 +214,7 @@ class Grafico {
   montarTabela() {
     this.detalhes.querySelector('.rolagem')?.remove();
     if (!this.detalhes.open) return;
-    const colunas = [...this.series, ...(this.opcoes.extras ?? [])];
+    const colunas = [...this.series, ...this.extras];
     this.detalhes.append(tabela([{ titulo: 'Quando' }, ...colunas.map(c => ({ titulo: c.nome, numero: true }))],
       [...this.pontos].reverse().map(p => [quando(p.timestamp * 1000), ...colunas.map(c => this.formato(c.valor(p)))])));
   }

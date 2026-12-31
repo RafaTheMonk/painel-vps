@@ -46,14 +46,29 @@ header { display: flex; justify-content: space-between; align-items: flex-start;
 .acoes { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
 footer { margin-top: 20px; text-align: center; }
 .marca { display: flex; align-items: center; justify-content: center; gap: 8px; }
-select { font: inherit; font-size: 13px; padding: 7px 10px; color: inherit; background: var(--superficie); border: 1px solid var(--borda); border-radius: 8px; max-width: 100%; }
+
+.resumo { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.vps { font: inherit; color: inherit; text-align: left; background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; padding: 14px 16px; min-width: 0; cursor: pointer; }
+.vps:hover { border-color: var(--eixo); }
+.vps[aria-pressed=true] { border-color: var(--serie-1); box-shadow: inset 0 0 0 1px var(--serie-1); }
+.vps .topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 600; }
+.vps .topo > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vps .selo { font-weight: 400; }
+.medida { display: grid; grid-template-columns: 62px 1fr 58px; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
+.medida .trilho { height: 6px; margin: 0; }
+.medida .numero { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
-#periodos { display: inline-flex; border: 1px solid var(--borda); border-radius: 8px; overflow: hidden; background: var(--superficie); }
-#periodos button { border: 0; background: none; color: var(--fraco); font: inherit; font-size: 13px; padding: 8px 14px; cursor: pointer; }
-#periodos button:hover { background: var(--grade); }
-#periodos button[aria-pressed=true] { background: var(--texto); color: var(--superficie); }
-button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, .area:focus-visible { outline: 2px solid var(--serie-1); outline-offset: -2px; }
+.escolha { display: inline-flex; border: 1px solid var(--borda); border-radius: 8px; overflow: hidden; background: var(--superficie); }
+.escolha button { border: 0; background: none; color: var(--fraco); font: inherit; font-size: 13px; padding: 8px 14px; cursor: pointer; }
+.escolha button:hover { background: var(--grade); }
+.escolha button[aria-pressed=true] { background: var(--texto); color: var(--superficie); }
+.entrada .escolha { display: flex; }
+.entrada .escolha button { flex: 1; }
+#ligados { display: flex; flex-direction: column; gap: 8px; }
+#ligados h2 { margin: 0; }
+.conectado { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+button:focus-visible, input:focus-visible, summary:focus-visible, .area:focus-visible { outline: 2px solid var(--serie-1); outline-offset: -2px; }
 
 .cartoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
 .cartao, .bloco { background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; padding: 16px; min-width: 0; }
@@ -111,14 +126,19 @@ td { overflow-wrap: anywhere; }
   .cartao { padding: 14px; }
   .cartao .topo { flex-direction: column; align-items: flex-start; gap: 2px; }
   .cartao .valor { font-size: 26px; }
+  .resumo { gap: 8px; }
+  .vps { padding: 12px 14px; }
+  .medidas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .medida { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .medida .numero { grid-row: 2; text-align: left; }
 }
 @media (max-width: 319px) { .cartoes { grid-template-columns: minmax(0, 1fr); } }
 @media (pointer: coarse) {
   main { padding: 16px 14px 32px; }
   /* Abaixo de 16 px o iPhone dá zoom sozinho ao tocar no campo. */
-  .entrada input[type=password], select { font-size: 16px; min-height: 44px; }
-  .principal, .link, .lembrar, #periodos button { min-height: 44px; }
+  .entrada input[type=password] { font-size: 16px; min-height: 44px; }
+  .principal, .link, .lembrar, .escolha button { min-height: 44px; }
   .lembrar input { width: 20px; height: 20px; }
   summary { padding: 12px 0; }
-  .link, #periodos button, summary, select { touch-action: manipulation; }
+  .link, .escolha button, .vps, summary { touch-action: manipulation; }
 }
