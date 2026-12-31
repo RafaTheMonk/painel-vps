@@ -1,0 +1,74 @@
+{
+  "name": "painel-vps",
+  "productName": "Painel VPS",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Métricas da sua VPS da Hostinger numa janela, no Windows e no Linux. Só leitura.",
+  "license": "GPL-3.0-only",
+  "author": {
+    "name": "Rafael Brito",
+    "email": "RafaTheMonk@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/RafaTheMonk/painel-vps",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RafaTheMonk/painel-vps.git"
+  },
+  "main": "src/principal.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"testes/*.test.js\"",
+    "prova": "node provas/prova.mjs",
+    "pacote": "electron-builder --publish never"
+  },
+  "desktopName": "painel-vps.desktop",
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.rafathemonk.painel-vps",
+    "directories": {
+      "output": "saida"
+    },
+    "files": [
+      "src/**",
+      "web/**",
+      "icone/painel-vps.png",
+      "icone/painel-vps.svg"
+    ],
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icone/painel-vps.ico"
+    },
+    "nsis": {
+      "artifactName": "PainelVPS-${version}-windows-instalador.${ext}",
+      "deleteAppDataOnUninstall": true
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "icone/painel-vps.png",
+      "category": "System",
+      "executableName": "painel-vps",
+      "synopsis": "Métricas da sua VPS da Hostinger",
+      "artifactName": "PainelVPS-${version}-linux-x86_64.${ext}"
+    }
+  }
+}
