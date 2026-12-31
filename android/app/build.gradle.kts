@@ -13,6 +13,7 @@ val versao = (JsonSlurper().parseText(
 android {
     namespace = "com.britossoftware.painelvps"
     compileSdk = 36
+    enableKotlin = false // só tem Java
 
     defaultConfig {
         applicationId = "com.britossoftware.painelvps"
