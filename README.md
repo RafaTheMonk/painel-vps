@@ -7,8 +7,11 @@ site de cada uma. Cole o token uma vez e pronto. De código aberto, para Windows
 
 <img src="docs/painel.png" alt="Painel com o resumo de três VPS de dois serviços, os cartões de CPU, memória, disco e tráfego e os gráficos dos últimos 7 dias, com dados de exemplo">
 
-**Usou o programa ou aproveitou alguma parte do código? Deixa pelo menos uma estrela no repositório,
-é só clicar em Star lá em cima.**
+**Gostou? Deixa uma estrela ⭐** no botão Star, no alto desta página. Leva um segundo e ajuda mais gente
+a encontrar o projeto.
+
+**Like it? Give it a star ⭐** with the Star button at the top of this page. It takes a second and helps
+more people find the project.
 
 ## Instalar
 
