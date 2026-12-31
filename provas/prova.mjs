@@ -69,8 +69,9 @@ try {
   const mensagem = () => js(`document.getElementById('erro-entrada').textContent`);
   await enviar('curto');
   await ate('recusar texto curto', async () => /não parece um token/.test(await mensagem()));
-  await enviar('token-falso-para-a-prova-0000000000');
-  await ate('a Hostinger recusar o token falso', async () => /recusou o token/.test(await mensagem()));
+  // Token sorteado, porque a Hostinger bloqueia por um tempo o que erra muitas vezes. As duas respostas provam a ligação.
+  await enviar('token-falso-' + crypto.randomUUID());
+  await ate('a Hostinger recusar o token falso', async () => /recusou o token|vários tokens errados/.test(await mensagem()));
   assert.ok(!(await readdir(perfil)).includes('token.bin'), 'token recusado não pode ser guardado');
   console.log('ok  fala com a Hostinger e trata token recusado');
 
