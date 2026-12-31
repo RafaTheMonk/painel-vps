@@ -5,18 +5,19 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel VPS</title>
+<link rel="icon" href="../icone/painel-vps.svg">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <main id="entrada" class="entrada" hidden>
   <img src="../icone/painel-vps.svg" width="64" height="64" alt="">
   <h1>Painel VPS</h1>
-  <p class="fraco">As métricas da sua VPS da Hostinger numa janela.</p>
+  <p class="fraco">As métricas da sua VPS da Hostinger.</p>
   <form id="formulario" class="bloco">
     <label for="token">Token da API da Hostinger</label>
     <input id="token" type="password" autocomplete="off" spellcheck="false" required aria-describedby="erro-entrada">
     <p id="erro-entrada" class="erro" role="alert" hidden></p>
-    <label class="lembrar"><input id="lembrar" type="checkbox" checked> Lembrar neste computador</label>
+    <label class="lembrar"><input id="lembrar" type="checkbox" checked> Lembrar neste aparelho</label>
     <p id="sem-cofre" class="fraco" hidden>Este sistema não tem um cofre de senhas ativo, então o painel pede o token toda vez que abrir.</p>
     <button id="botao-entrar" class="principal">Entrar</button>
     <button id="botao-pagina" type="button" class="link">Criar um token no site da Hostinger</button>
@@ -24,7 +25,7 @@
   <div class="bloco cuidado">
     <h2>Antes de colar</h2>
     <p>A Hostinger mostra o token uma vez só, na hora de criar. Escolha um prazo de validade.</p>
-    <p>O token tem as mesmas permissões da sua conta: quem tiver ele pode mexer na sua VPS. O painel só faz consultas, guarda o token criptografado neste computador e fala direto com a Hostinger, sem servidor no meio.</p>
+    <p>O token tem as mesmas permissões da sua conta: quem tiver ele pode mexer na sua VPS. O painel só faz consultas, guarda o token criptografado neste aparelho e fala direto com a Hostinger, sem servidor no meio.</p>
   </div>
   <button id="botao-exemplo" type="button" class="link">Não tenho VPS, quero ver com dados de exemplo</button>
   <p class="marca fraco"><img src="../icone/britos-software.png" width="28" height="28" alt=""> Um produto Brito's Software</p>

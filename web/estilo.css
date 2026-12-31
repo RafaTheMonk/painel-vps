@@ -43,7 +43,7 @@ header { display: flex; justify-content: space-between; align-items: flex-start;
 .principal:disabled { opacity: .5; cursor: default; }
 .link { font: inherit; font-size: 13px; padding: 4px; border: 0; background: none; color: var(--fraco); text-decoration: underline; cursor: pointer; }
 .link:hover { color: var(--texto); }
-.acoes { display: flex; align-items: center; gap: 14px; }
+.acoes { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
 footer { margin-top: 20px; text-align: center; }
 .marca { display: flex; align-items: center; justify-content: center; gap: 8px; }
 select { font: inherit; font-size: 13px; padding: 7px 10px; color: inherit; background: var(--superficie); border: 1px solid var(--borda); border-radius: 8px; max-width: 100%; }
@@ -72,7 +72,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .risco { width: 14px; height: 2px; border-radius: 1px; flex: none; }
 .risco.s1 { background: var(--serie-1); }
 .risco.s2 { background: var(--serie-2); }
-.area { position: relative; height: 220px; }
+.area { position: relative; height: 220px; touch-action: pan-y; }
 .area svg { display: block; width: 100%; height: 100%; }
 .area text { fill: var(--fraco); font-size: 12px; font-variant-numeric: tabular-nums; }
 .grade { stroke: var(--grade); }
@@ -106,4 +106,19 @@ td { overflow-wrap: anywhere; }
   .cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .graficos, .par { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 480px) { .cartoes { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) {
+  header { flex-direction: column; gap: 6px; }
+  .cartao { padding: 14px; }
+  .cartao .topo { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .cartao .valor { font-size: 26px; }
+}
+@media (max-width: 319px) { .cartoes { grid-template-columns: minmax(0, 1fr); } }
+@media (pointer: coarse) {
+  main { padding: 16px 14px 32px; }
+  /* Abaixo de 16 px o iPhone dá zoom sozinho ao tocar no campo. */
+  .entrada input[type=password], select { font-size: 16px; min-height: 44px; }
+  .principal, .link, .lembrar, #periodos button { min-height: 44px; }
+  .lembrar input { width: 20px; height: 20px; }
+  summary { padding: 12px 0; }
+  .link, #periodos button, summary, select { touch-action: manipulation; }
+}

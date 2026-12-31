@@ -91,8 +91,10 @@ class Grafico {
     this.detalhes = el('details', '', el('summary', '', 'Ver tabela'));
     this.caixa = el('div', 'bloco', el('div', 'titulo', el('h2', '', titulo), this.legenda), this.nota, this.area, this.detalhes);
     this.detalhes.addEventListener('toggle', () => this.montarTabela());
+    this.area.addEventListener('pointerdown', e => this.apontar(e));
     this.area.addEventListener('pointermove', e => this.apontar(e));
-    this.area.addEventListener('pointerleave', () => this.mirarTodos(null));
+    // No toque, a mira fica onde o dedo saiu. Com mouse, some junto com ele.
+    this.area.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') this.mirarTodos(null); });
     this.area.addEventListener('blur', () => this.mirarTodos(null));
     this.area.addEventListener('keydown', e => {
       const passo = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
