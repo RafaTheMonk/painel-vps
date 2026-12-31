@@ -53,8 +53,8 @@ final class ProvaUITests: XCTestCase {
         exemplo.tap()
         esperar(texto("loja.exemplo"), "painel de exemplo")
         for periodo in ["30 dias", "6 meses", "24 horas", "7 dias"] {
-            app.webViews.buttons[periodo].tap()
-            esperar(texto("em " + periodo), "cartões de " + periodo)
+            app.webViews.switches[periodo].tap() // é assim que o iOS lê um botão com aria-pressed
+            esperar(texto("% em " + periodo), "cartões de " + periodo)
         }
         foto("ios-painel")
 
