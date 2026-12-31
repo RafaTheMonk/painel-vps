@@ -6,7 +6,7 @@
   "description": "Métricas da sua VPS da Hostinger numa janela, no Windows e no Linux. Só leitura.",
   "license": "GPL-3.0-only",
   "author": {
-    "name": "Rafael Brito",
+    "name": "Brito's Software",
     "email": "RafaTheMonk@users.noreply.github.com"
   },
   "homepage": "https://github.com/RafaTheMonk/painel-vps",
@@ -27,7 +27,8 @@
     "electron-builder": "26.18.0"
   },
   "build": {
-    "appId": "io.github.rafathemonk.painel-vps",
+    "appId": "com.britossoftware.painelvps",
+    "copyright": "© 2026 Brito's Software",
     "directories": {
       "output": "saida"
     },
@@ -35,7 +36,8 @@
       "src/**",
       "web/**",
       "icone/painel-vps.png",
-      "icone/painel-vps.svg"
+      "icone/painel-vps.svg",
+      "icone/britos-software.png"
     ],
     "electronLanguages": [
       "pt-BR",
