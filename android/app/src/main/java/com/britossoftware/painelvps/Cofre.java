@@ -17,7 +17,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
 /**
- * Guarda o token criptografado com uma chave do Android Keystore.
+ * Guarda os tokens, um por serviço, criptografados com uma chave do Android Keystore.
  * A chave mora dentro do aparelho e não sai nem para buscar pão: quem copiar o arquivo leva um cadeado sem segredo.
  */
 final class Cofre {
@@ -56,24 +56,29 @@ final class Cofre {
         }
     }
 
-    boolean guardar(String token) {
+    /** A Hostinger fica com o nome sem serviço, da época em que era a única. Mudar pediria o token de novo a quem já usa. */
+    private static String nome(String campo, String servico) {
+        return servico.equals("hostinger") ? campo : campo + "-" + servico;
+    }
+
+    boolean guardar(String servico, String token) {
         try {
             Cipher cifra = Cipher.getInstance(CIFRA);
             cifra.init(Cipher.ENCRYPT_MODE, chave());
             byte[] fechado = cifra.doFinal(token.getBytes(StandardCharsets.UTF_8));
             return gaveta.edit()
-                    .putString("iv", Base64.encodeToString(cifra.getIV(), Base64.NO_WRAP))
-                    .putString("token", Base64.encodeToString(fechado, Base64.NO_WRAP))
+                    .putString(nome("iv", servico), Base64.encodeToString(cifra.getIV(), Base64.NO_WRAP))
+                    .putString(nome("token", servico), Base64.encodeToString(fechado, Base64.NO_WRAP))
                     .commit();
         } catch (GeneralSecurityException | IOException | RuntimeException falhou) {
-            apagar();
+            apagar(servico);
             return false;
         }
     }
 
     /** Devolve null quando não há token ou quando a chave do aparelho mudou. Aí o painel pede de novo. */
-    String ler() {
-        String iv = gaveta.getString("iv", null), fechado = gaveta.getString("token", null);
+    String ler(String servico) {
+        String iv = gaveta.getString(nome("iv", servico), null), fechado = gaveta.getString(nome("token", servico), null);
         if (iv == null || fechado == null) return null;
         try {
             Cipher cifra = Cipher.getInstance(CIFRA);
@@ -84,8 +89,9 @@ final class Cofre {
         }
     }
 
-    void apagar() {
-        gaveta.edit().clear().commit();
+    void apagar(String servico) {
+        gaveta.edit().remove(nome("iv", servico)).remove(nome("token", servico)).commit();
+        if (!gaveta.getAll().isEmpty()) return; // outro serviço ainda usa a chave
         try {
             chaveiro().deleteEntry(CHAVE);
         } catch (GeneralSecurityException | IOException | RuntimeException semChave) {
