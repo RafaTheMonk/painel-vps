@@ -40,7 +40,7 @@ async function provarTudo() {
   await dormir(1500);
   tela('android-entrada');
   await provarEntrada(pagina);
-  assert.equal(arquivos().includes('name="token"'), false, 'token recusado não pode ser guardado');
+  assert.equal(arquivos().includes('name="token'), false, 'token recusado não pode ser guardado');
   await provarPainel({ ...pagina, foto: async nome => tela('android-' + nome) });
 
   // Tocar no gráfico mostra os valores e deixa na tela depois que o dedo sai.
@@ -78,23 +78,30 @@ async function provarTudo() {
     window.painelResposta = (id, r) => { if (id === -1) { window.painelResposta = antes; ok(r); } else antes(id, r); };
     PainelAndroid.chamar(-1, ${JSON.stringify(nome)}, ${JSON.stringify(valor)}); })`);
   assert.equal(await pedir('cofre'), true, 'o aparelho não tem cofre');
-  assert.equal(await pedir('guardar'), false, 'não há token para guardar');
-  await pedir('token', falso);
-  assert.equal(await pedir('guardar'), true);
+  assert.equal(await pedir('guardar', 'hostinger'), false, 'não há token para guardar');
+  for (const servico of ['hostinger', 'digitalocean']) {
+    await pedir('token', servico + ' ' + falso);
+    assert.equal(await pedir('guardar', servico), true);
+  }
   assert.match(arquivos(), /name="token"/);
+  assert.match(arquivos(), /name="token-digitalocean"/);
   assert.ok(!arquivos().includes(falso), 'o token foi para o disco sem criptografia');
   assert.ok(!casca(`run-as ${PACOTE} grep -rl ${falso} . || true`), 'o token apareceu puro em algum arquivo');
-  for (const ruim of ['/api/domains/v1/portfolio', '/api/vps/v1/virtual-machines/../../../billing', 'https://exemplo.invalid/', '@exemplo.invalid/api/vps/v1/virtual-machines']) {
+  for (const ruim of ['/api/vps/v1/virtual-machines', 'https://developers.hostinger.com/api/domains/v1/portfolio', 'https://developers.hostinger.com/api/vps/v1/virtual-machines/../../../billing',
+    'https://api.digitalocean.com/v2/account', 'https://api.digitalocean.com@exemplo.invalid/v2/droplets', 'https://exemplo.invalid/']) {
     assert.deepEqual(await pedir('buscar', ruim), { status: 0 }, 'caminho que devia ser barrado: ' + ruim);
   }
   assert.equal(await pedir('abrir', 'https://exemplo.invalid/'), false);
   await fechar(pagina);
   pagina = await abrir();
-  // Com token guardado, abre tentando entrar. Como é falso, a Hostinger recusa e o painel explica.
+  // Com token guardado, abre tentando entrar. Como é falso, os serviços recusam e o painel explica.
   await ate('usar o token guardado', () => pagina.js(`/recusou o token|vários tokens errados/.test(document.body.textContent)`));
   assert.equal(await pagina.js(`document.documentElement.outerHTML.includes(${JSON.stringify(falso)})`), false);
-  await pedir('apagar');
+  await pedir('apagar', 'hostinger');
   assert.ok(!arquivos().includes('name="token"'), 'apagar deixou o token');
+  assert.match(arquivos(), /name="token-digitalocean"/, 'apagar um serviço levou o token do outro');
+  await pedir('apagar', 'digitalocean');
+  assert.ok(!arquivos().includes('name="token'), 'apagar deixou o token');
   console.log('ok  guarda o token criptografado, abre com ele e apaga');
 
   assert.deepEqual(pagina.erros.filter(e => !e.includes('github.com')), []);

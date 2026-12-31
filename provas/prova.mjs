@@ -20,7 +20,7 @@ filho.on('exit', () => { encerrado = true; });
 try {
   const pagina = await ligar(porta, { fotos, vivo: () => !encerrado });
   await provarEntrada(pagina);
-  assert.ok(!(await readdir(perfil)).includes('token.bin'), 'token recusado não pode ser guardado');
+  assert.ok(!(await readdir(perfil)).some(a => a.startsWith('token')), 'token recusado não pode ser guardado');
   await provarPainel(pagina);
   assert.deepEqual(pagina.erros.filter(e => !e.includes('github.com')), []); // a tentativa barrada da prova aparece aqui
   pagina.cdp('Browser.close'); // sem esperar resposta, porque a ligação cai junto com o programa
