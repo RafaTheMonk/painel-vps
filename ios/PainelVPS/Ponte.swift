@@ -1,16 +1,31 @@
 import UIKit
 import WebKit
 
-/// O que a página pode pedir ao iPhone. O token entra por aqui e nunca volta.
+/// Cada serviço tem o seu endereço, os caminhos que o painel usa e o seu token, que só vai para ele.
+private struct Servico {
+    let servidor: String
+    let caminho: String
+    var token: String?
+
+    func aceita(_ endereco: String) -> Bool {
+        endereco.hasPrefix(servidor) && !endereco.contains("..")
+            && String(endereco.dropFirst(servidor.count)).range(of: caminho, options: .regularExpression) != nil
+    }
+}
+
+/// O que a página pode pedir ao iPhone. Os tokens entram por aqui e nunca voltam.
 @MainActor
 final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate {
-    private static let servidor = "https://developers.hostinger.com"
-    private static let formaDoCaminho = "\\A/api/vps/v[12]/virtual-machines[A-Za-z0-9_/?=%.~!*'()-]*\\z"
     private static let formaDoToken = "\\A[\\x21-\\x7e]{16,4096}\\z"
-    private static let sites: Set<String> = ["hpanel.hostinger.com", "github.com"]
+    private static let sites: Set<String> = ["hpanel.hostinger.com", "cloud.digitalocean.com", "github.com"]
 
     private let cofre = Cofre()
-    private var token: String?
+    private var servicos = [
+        "hostinger": Servico(servidor: "https://developers.hostinger.com",
+                             caminho: "\\A/api/vps/v[12]/virtual-machines[A-Za-z0-9_/?=%.~!*'()-]*\\z"),
+        "digitalocean": Servico(servidor: "https://api.digitalocean.com",
+                                caminho: "\\A/v2/(droplets|monitoring/metrics/droplet/)[A-Za-z0-9_/?=&]*\\z"),
+    ]
     private let rede: URLSession = {
         let ajustes = URLSessionConfiguration.ephemeral // sem cache, cookie nem senha em disco
         ajustes.timeoutIntervalForRequest = 25
@@ -35,17 +50,21 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
     private func atender(_ nome: String, _ valor: String) async -> Any {
         switch nome {
         case "token":
-            token = combina(valor, Self.formaDoToken) ? valor : nil
+            let partes = valor.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: false).map(String.init) // serviço e token
+            guard servicos[partes[0]] != nil else { return false }
+            servicos[partes[0]]?.token = partes.count > 1 && combina(partes[1], Self.formaDoToken) ? partes[1] : nil
             return true
         case "cofre":
             return cofre.disponivel()
         case "ler":
-            token = cofre.ler()
-            return token != nil
+            guard servicos[valor] != nil else { return false }
+            servicos[valor]?.token = cofre.ler(valor)
+            return servicos[valor]?.token != nil
         case "guardar":
-            return token.map(cofre.guardar) ?? false
+            guard let token = servicos[valor]?.token else { return false }
+            return cofre.guardar(valor, token)
         case "apagar":
-            return cofre.apagar()
+            return servicos[valor] != nil && cofre.apagar(valor)
         case "abrir":
             guard let url = URL(string: valor), url.scheme == "https", Self.sites.contains(url.host ?? "") else { return false }
             return await UIApplication.shared.open(url)
@@ -60,10 +79,10 @@ final class Ponte: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelega
         texto.range(of: forma, options: .regularExpression) != nil
     }
 
-    /// Só GET, só na API de VPS da Hostinger, sem seguir desvio. Status 0 quer dizer que não houve resposta.
-    private func buscar(_ caminho: String) async -> [String: Any] {
-        guard let token, combina(caminho, Self.formaDoCaminho), !caminho.contains(".."),
-              let url = URL(string: Self.servidor + caminho) else { return ["status": 0] }
+    /// Só GET, só nos caminhos de VPS dos serviços, sem seguir desvio. Status 0 quer dizer que não houve resposta.
+    private func buscar(_ endereco: String) async -> [String: Any] {
+        guard let token = servicos.values.first(where: { $0.aceita(endereco) })?.token,
+              let url = URL(string: endereco) else { return ["status": 0] }
         var pedido = URLRequest(url: url)
         pedido.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         guard let (dados, resposta) = try? await rede.data(for: pedido), let resposta = resposta as? HTTPURLResponse else { return ["status": 0] }
