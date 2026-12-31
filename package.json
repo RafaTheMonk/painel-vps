@@ -3,7 +3,7 @@
   "productName": "Painel VPS",
   "version": "1.1.0",
   "private": true,
-  "description": "Métricas da sua VPS da Hostinger no Windows, no Linux, no Android e no iPhone. Só leitura.",
+  "description": "Todas as suas VPS num lugar só: métricas da Hostinger e da DigitalOcean no Windows, no Linux, no Android e no iPhone. Só leitura.",
   "license": "GPL-3.0-only",
   "author": {
     "name": "Brito's Software",
@@ -70,7 +70,7 @@
       "icon": "icone/painel-vps.png",
       "category": "System",
       "executableName": "painel-vps",
-      "synopsis": "Métricas da sua VPS da Hostinger",
+      "synopsis": "Métricas das suas VPS da Hostinger e da DigitalOcean",
       "artifactName": "PainelVPS-${version}-linux-x86_64.${ext}"
     }
   }
