@@ -1,0 +1,428 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1026AD38F43EA56E28E3CDDA /* pagina in Resources */ = {isa = PBXBuildFile; fileRef = 3FE7A2D6F229898E787600B8 /* pagina */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5D5D0A5634EB547C7066E232 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 146056CC410D410E69262D01 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C8D805EA52405BE274CBC3B3;
+			remoteInfo = PainelVPS;
+		};
+		96EE0ECF26BA523A8B4B0CE3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 146056CC410D410E69262D01 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C8D805EA52405BE274CBC3B3;
+			remoteInfo = PainelVPS;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		7341D12943713A92F23189C2 /* PainelVPS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PainelVPS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4F7594FF5E945FC8851CE95F /* TestesCofre.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TestesCofre.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5D149AF1B2F059541130B017 /* Prova.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Prova.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3FE7A2D6F229898E787600B8 /* pagina */ = {isa = PBXFileReference; lastKnownFileType = folder; path = pagina; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		1A148E4EEF1FADC4B0BDF843 /* PainelVPS */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PainelVPS;
+			sourceTree = "<group>";
+		};
+		51B335C5FFE742B9AA363987 /* TestesCofre */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TestesCofre;
+			sourceTree = "<group>";
+		};
+		44475888B158FDD23EB1EEE3 /* Prova */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Prova;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		31E3D87CA80DF95F7C46AA15 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		647B24A3B803FBBEF80EB909 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		652322D1713AB9EA2539756C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		52C2DBE4F112ECFBF8901FA0 = {
+			isa = PBXGroup;
+			children = (
+				1A148E4EEF1FADC4B0BDF843 /* PainelVPS */,
+				51B335C5FFE742B9AA363987 /* TestesCofre */,
+				44475888B158FDD23EB1EEE3 /* Prova */,
+				3FE7A2D6F229898E787600B8 /* pagina */,
+				62191DE9EDF42FAD5C920D4F /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		62191DE9EDF42FAD5C920D4F /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7341D12943713A92F23189C2 /* PainelVPS.app */,
+				4F7594FF5E945FC8851CE95F /* TestesCofre.xctest */,
+				5D149AF1B2F059541130B017 /* Prova.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C8D805EA52405BE274CBC3B3 /* PainelVPS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D434E3CC793F3E78D98385F1 /* Build configuration list for PBXNativeTarget "PainelVPS" */;
+			buildPhases = (
+				877AF1EF797A9D9917D1BFE0 /* Sources */,
+				31E3D87CA80DF95F7C46AA15 /* Frameworks */,
+				1750E630962C6753DDE5B82B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				1A148E4EEF1FADC4B0BDF843 /* PainelVPS */,
+			);
+			name = PainelVPS;
+			productName = PainelVPS;
+			productReference = 7341D12943713A92F23189C2 /* PainelVPS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		70655B4459C82997FD272E86 /* TestesCofre */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A96EA35228E05FCF99B83F00 /* Build configuration list for PBXNativeTarget "TestesCofre" */;
+			buildPhases = (
+				75AC0A323B649E966FA1B7F0 /* Sources */,
+				647B24A3B803FBBEF80EB909 /* Frameworks */,
+				73311356C64BF88B4F650200 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9A5EF01F8D81F59B3BB93017 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				51B335C5FFE742B9AA363987 /* TestesCofre */,
+			);
+			name = TestesCofre;
+			productName = TestesCofre;
+			productReference = 4F7594FF5E945FC8851CE95F /* TestesCofre.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		ABB83765361B9C8921D4B987 /* Prova */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BD2D24D21BBA9F3C7C728EDF /* Build configuration list for PBXNativeTarget "Prova" */;
+			buildPhases = (
+				2DDA5B9D545F54AA765413C0 /* Sources */,
+				652322D1713AB9EA2539756C /* Frameworks */,
+				BB9E069E044061E2FF019B6A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0E8AC7DE08FAC337825054DB /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				44475888B158FDD23EB1EEE3 /* Prova */,
+			);
+			name = Prova;
+			productName = Prova;
+			productReference = 5D149AF1B2F059541130B017 /* Prova.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		146056CC410D410E69262D01 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				ORGANIZATIONNAME = "Brito's Software";
+				TargetAttributes = {
+					C8D805EA52405BE274CBC3B3 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					70655B4459C82997FD272E86 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = C8D805EA52405BE274CBC3B3;
+					};
+					ABB83765361B9C8921D4B987 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = C8D805EA52405BE274CBC3B3;
+					};
+				};
+			};
+			buildConfigurationList = F328291091BA5D347B75936F /* Build configuration list for PBXProject "PainelVPS" */;
+			developmentRegion = "pt-BR";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"pt-BR",
+				Base,
+			);
+			mainGroup = 52C2DBE4F112ECFBF8901FA0;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 62191DE9EDF42FAD5C920D4F /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C8D805EA52405BE274CBC3B3 /* PainelVPS */,
+				70655B4459C82997FD272E86 /* TestesCofre */,
+				ABB83765361B9C8921D4B987 /* Prova */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1750E630962C6753DDE5B82B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1026AD38F43EA56E28E3CDDA /* pagina in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		73311356C64BF88B4F650200 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB9E069E044061E2FF019B6A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		877AF1EF797A9D9917D1BFE0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		75AC0A323B649E966FA1B7F0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2DDA5B9D545F54AA765413C0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		9A5EF01F8D81F59B3BB93017 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C8D805EA52405BE274CBC3B3 /* PainelVPS */;
+			targetProxy = 5D5D0A5634EB547C7066E232 /* PBXContainerItemProxy */;
+		};
+		0E8AC7DE08FAC337825054DB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C8D805EA52405BE274CBC3B3 /* PainelVPS */;
+			targetProxy = 96EE0ECF26BA523A8B4B0CE3 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2C0556DE2D794B61CDDBC4C1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 10100;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.1.0;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5D8325018133AF053990DD49 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 10100;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		20CD0942DE5C0CEE87294B76 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_KEY_CFBundleDisplayName = "Painel VPS";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Brito's Software";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				PRODUCT_BUNDLE_IDENTIFIER = com.britossoftware.painelvps;
+			};
+			name = Debug;
+		};
+		2A2296F594BCBEE393ACFAD8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_KEY_CFBundleDisplayName = "Painel VPS";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Brito's Software";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				PRODUCT_BUNDLE_IDENTIFIER = com.britossoftware.painelvps;
+			};
+			name = Release;
+		};
+		609F18F3D55D214660A8BC40 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.britossoftware.painelvps.testes;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PainelVPS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PainelVPS";
+			};
+			name = Debug;
+		};
+		07F7B5861D5F01905E00D99E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.britossoftware.painelvps.testes;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PainelVPS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PainelVPS";
+			};
+			name = Release;
+		};
+		93F5303ADA326EEC90769E32 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.britossoftware.painelvps.prova;
+				TEST_TARGET_NAME = PainelVPS;
+			};
+			name = Debug;
+		};
+		762775F8E460B0EAF692531B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.britossoftware.painelvps.prova;
+				TEST_TARGET_NAME = PainelVPS;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F328291091BA5D347B75936F /* Build configuration list for PBXProject "PainelVPS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2C0556DE2D794B61CDDBC4C1 /* Debug */,
+				5D8325018133AF053990DD49 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D434E3CC793F3E78D98385F1 /* Build configuration list for PBXNativeTarget "PainelVPS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				20CD0942DE5C0CEE87294B76 /* Debug */,
+				2A2296F594BCBEE393ACFAD8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A96EA35228E05FCF99B83F00 /* Build configuration list for PBXNativeTarget "TestesCofre" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				609F18F3D55D214660A8BC40 /* Debug */,
+				07F7B5861D5F01905E00D99E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BD2D24D21BBA9F3C7C728EDF /* Build configuration list for PBXNativeTarget "Prova" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				93F5303ADA326EEC90769E32 /* Debug */,
+				762775F8E460B0EAF692531B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 146056CC410D410E69262D01 /* Project object */;
+}
