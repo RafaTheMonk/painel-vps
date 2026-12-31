@@ -2,8 +2,8 @@
 
 # Painel VPS
 
-As métricas da sua VPS da Hostinger numa janela, sem entrar no hPanel. Cole o token uma vez e pronto.
-De código aberto, para Windows e Linux.
+As métricas da sua VPS da Hostinger, sem entrar no hPanel. Cole o token uma vez e pronto.
+De código aberto, para Windows, Linux, Android e iPhone.
 
 <img src="docs/painel.png" alt="Painel com cartões de CPU, memória, disco e tráfego e os gráficos dos últimos 7 dias, com dados de exemplo">
 
@@ -31,6 +31,15 @@ chmod +x PainelVPS-*.AppImage
 ./PainelVPS-*.AppImage
 ```
 
+**Android 10 ou mais novo.** Baixe o `.apk` no celular e abra. Na primeira vez o Android pede para
+liberar a instalação pelo navegador ou pelo aplicativo de arquivos.
+
+**iPhone, iOS 16 ou mais novo.** A Apple só deixa abrir aplicativo assinado, e assinatura que vale para
+todo mundo é paga. Por isso o `.ipa` daqui vai sem assinatura, e cada pessoa assina com a própria conta
+Apple, de graça, por um programa como o [Sideloadly](https://sideloadly.io) ou o
+[AltStore](https://altstore.io). Com conta gratuita a assinatura vence em 7 dias e precisa ser renovada.
+Quem tem um Mac pode abrir o projeto no Xcode e instalar pelo cabo, veja em [Rodar pelo código](#rodar-pelo-código).
+
 Para conferir o que baixou, compare com o `SHA256SUMS` da mesma página.
 
 ## Usar
@@ -54,10 +63,13 @@ O token da Hostinger tem as mesmas permissões da sua conta. Quem tiver o seu po
 vale saber o que o painel faz com ele:
 
 - Só consulta. Todos os pedidos à API são de leitura e estão num arquivo só, o [`src/api.js`](src/api.js).
-- Vai direto do seu computador para `developers.hostinger.com`. O token não faz escala em lugar nenhum
+- Vai direto do seu aparelho para `developers.hostinger.com`. O token não faz escala em lugar nenhum
   e o programa não coleta nada.
-- Fica criptografado com o cofre do sistema: DPAPI no Windows, KWallet ou GNOME Keyring no Linux. Sem
-  cofre ativo, ele não é gravado e o painel pede de novo a cada abertura.
+- Fica criptografado com o cofre do sistema: DPAPI no Windows, KWallet ou GNOME Keyring no Linux,
+  Android Keystore no Android e Keychain no iPhone. Sem cofre ativo, ele não é gravado e o painel pede de
+  novo a cada abertura.
+- No celular, a página do painel não tem acesso à internet. Quem fala com a Hostinger é a parte nativa,
+  que só aceita os caminhos de VPS da API.
 - "Trocar token" apaga o que estava guardado. Para cancelar de vez, revogue no hPanel.
 
 Nunca mande o token para outra pessoa nem cole em issue.
@@ -80,14 +92,32 @@ npm ci
 npm start
 ```
 
+**Android.** Com o Android SDK e o JDK 17 instalados e o celular ligado no cabo:
+
+```bash
+cd android
+./gradlew installDebug
+```
+
+**iPhone.** Num Mac com Xcode 26, monte a página, abra o projeto, escolha a sua conta em Signing e rode:
+
+```bash
+node movel/montar.mjs ios/pagina
+open ios/PainelVPS.xcodeproj
+```
+
 | Pasta | O que tem |
 |---|---|
-| `src/` | O programa: janela, API, cofre do token e dados de exemplo |
-| `web/` | A página do painel, com os gráficos em SVG feitos à mão |
+| `src/` | A lógica comum (API, ações e dados de exemplo) e o programa de computador, em Electron |
+| `web/` | A página do painel, a mesma nos quatro sistemas, com os gráficos em SVG feitos à mão |
+| `movel/` | Leva a página e a lógica para dentro do celular |
+| `android/` | Aplicativo Android em Java, sem dependências |
+| `ios/` | Aplicativo do iPhone em Swift, sem dependências |
 | `testes/` | Testes sem rede: `npm test` |
-| `provas/` | Abre o programa pronto e confere as telas: `npm run prova -- <executável>` |
+| `provas/` | Abrem o programa pronto e conferem as telas: `npm run prova -- <executável>` e `npm run prova:android -- <apk>` |
 
-Os pacotes são montados, instalados e provados no Windows e no Linux pelo GitHub Actions.
+Os pacotes são montados e provados pelo GitHub Actions: no Windows e no Linux, num emulador Android e num
+simulador do iPhone.
 
 ## Licença
 

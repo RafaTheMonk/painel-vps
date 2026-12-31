@@ -19,6 +19,7 @@
     "start": "electron .",
     "test": "node --test \"testes/*.test.js\"",
     "prova": "node provas/prova.mjs",
+    "prova:android": "node provas/prova-android.mjs",
     "pacote": "electron-builder --publish never"
   },
   "desktopName": "painel-vps.desktop",
