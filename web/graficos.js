@@ -17,7 +17,7 @@ const data = (d, formato) => new Date(d).toLocaleString('pt-BR', formato);
 const quando = d => data(d, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 function duracao(s) {
   const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
-  return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
+  return (d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`).replaceAll(' ', '\u00a0'); // não quebra no meio da linha
 }
 
 // ---------- montagem ----------
