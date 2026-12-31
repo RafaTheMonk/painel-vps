@@ -5,6 +5,7 @@ const { pathToFileURL } = require('node:url');
 const { criarApi } = require('./api');
 const { criarAcoes } = require('./acoes');
 const { criarCofre } = require('./cofre');
+const servicos = require('./servicos');
 const exemplo = require('./exemplo');
 
 const PAGINA = path.join(__dirname, '..', 'web', 'index.html');
@@ -49,11 +50,9 @@ if (!app.requestSingleInstanceLock()) {
     // Sem barra de menu, mas com os atalhos de copiar, colar, recarregar e zoom.
     Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'editMenu' }, { label: 'Ver', submenu: [
       { role: 'reload' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'resetZoom' }, { role: 'togglefullscreen' }] }]));
-    const real = criarApi({ buscar: net.fetch });
-    const ficticia = criarApi({ buscar: exemplo });
-    ficticia.definirToken('exemplo');
     atender(criarAcoes({
-      real, ficticia, versao: app.getVersion(),
+      clientes: servicos.map(servico => ({ servico, real: criarApi({ servico, buscar: net.fetch }), ficticia: exemplo(servico) })),
+      versao: app.getVersion(),
       cofre: criarCofre({ safeStorage, pasta: app.getPath('userData') }),
       abrirLink: endereco => shell.openExternal(endereco),
     }));

@@ -1,11 +1,12 @@
 'use strict';
-// Guarda o token criptografado com a chave do cofre do sistema: DPAPI no Windows,
+// Guarda os tokens, um por serviço, criptografados com a chave do cofre do sistema: DPAPI no Windows,
 // KWallet ou GNOME Keyring no Linux. Sem cofre de verdade, não grava nada em disco.
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
 function criarCofre({ safeStorage, pasta, sistema = process.platform }) {
-  const arquivo = path.join(pasta, 'token.bin');
+  // O nome sem serviço vem da época em que só existia a Hostinger. Mudar pediria o token de novo a quem já usa.
+  const arquivoDe = servico => path.join(pasta, servico === 'hostinger' ? 'token.bin' : `token-${servico}.bin`);
 
   async function disponivel() {
     // Sem cofre, o Electron no Linux usa uma senha fixa, igual em todo computador. É tranca com a chave na porta.
@@ -17,8 +18,9 @@ function criarCofre({ safeStorage, pasta, sistema = process.platform }) {
     }
   }
 
-  async function guardar(token) {
+  async function guardar(servico, token) {
     if (!await disponivel()) return false;
+    const arquivo = arquivoDe(servico);
     const provisorio = arquivo + '.novo';
     try {
       await fs.mkdir(pasta, { recursive: true });
@@ -31,10 +33,10 @@ function criarCofre({ safeStorage, pasta, sistema = process.platform }) {
     }
   }
 
-  async function ler() {
+  async function ler(servico) {
     let dados;
     try {
-      dados = await fs.readFile(arquivo);
+      dados = await fs.readFile(arquivoDe(servico));
     } catch {
       return null;
     }
@@ -46,7 +48,7 @@ function criarCofre({ safeStorage, pasta, sistema = process.platform }) {
     }
   }
 
-  const apagar = () => fs.rm(arquivo, { force: true });
+  const apagar = servico => fs.rm(arquivoDe(servico), { force: true });
 
   return { disponivel, guardar, ler, apagar };
 }

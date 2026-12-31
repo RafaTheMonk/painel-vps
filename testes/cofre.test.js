@@ -23,33 +23,43 @@ async function comPasta(t, opcoes) {
 
 test('guarda criptografado, lê de volta e apaga', async t => {
   const { pasta, cofre } = await comPasta(t, { safeStorage: falso('kwallet6') });
-  assert.equal(await cofre.guardar('segredo-de-teste'), true);
-  assert.deepEqual(await fs.readdir(pasta), ['token.bin']);
+  assert.equal(await cofre.guardar('hostinger', 'segredo-de-teste'), true);
+  assert.deepEqual(await fs.readdir(pasta), ['token.bin']); // nome da versão 1.1, para quem atualiza não perder o token
   assert.ok(!(await fs.readFile(path.join(pasta, 'token.bin'))).includes('segredo'));
-  assert.equal(await cofre.ler(), 'segredo-de-teste');
-  await cofre.apagar();
-  assert.equal(await cofre.ler(), null);
+  assert.equal(await cofre.ler('hostinger'), 'segredo-de-teste');
+  await cofre.apagar('hostinger');
+  assert.equal(await cofre.ler('hostinger'), null);
+});
+
+test('cada serviço tem o seu token', async t => {
+  const { cofre } = await comPasta(t, { safeStorage: falso('kwallet6') });
+  await cofre.guardar('hostinger', 'segredo-da-hostinger');
+  assert.equal(await cofre.ler('digitalocean'), null);
+  await cofre.guardar('digitalocean', 'segredo-da-digitalocean');
+  await cofre.apagar('hostinger');
+  assert.equal(await cofre.ler('hostinger'), null);
+  assert.equal(await cofre.ler('digitalocean'), 'segredo-da-digitalocean');
 });
 
 test('Linux sem cofre de senhas não grava nada', async t => {
   for (const backend of ['basic_text', 'unknown']) {
     const { pasta, cofre } = await comPasta(t, { safeStorage: falso(backend) });
-    assert.equal(await cofre.guardar('segredo-de-teste'), false);
+    assert.equal(await cofre.guardar('hostinger', 'segredo-de-teste'), false);
     assert.deepEqual(await fs.readdir(pasta), []);
   }
 });
 
 test('Windows não consulta o tipo de cofre do Linux', async t => {
   const { cofre } = await comPasta(t, { sistema: 'win32', safeStorage: falso('', { getSelectedStorageBackend: () => { throw new Error('só existe no Linux'); } }) });
-  assert.equal(await cofre.guardar('segredo-de-teste'), true);
+  assert.equal(await cofre.guardar('hostinger', 'segredo-de-teste'), true);
 });
 
 test('arquivo estragado ou falha do cofre pede o token de novo', async t => {
   const quebrar = async () => { throw new Error('quebrou'); };
   const { pasta, cofre } = await comPasta(t, { safeStorage: falso('kwallet6', { decryptStringAsync: quebrar }) });
   await fs.writeFile(path.join(pasta, 'token.bin'), 'lixo');
-  assert.equal(await cofre.ler(), null);
+  assert.equal(await cofre.ler('hostinger'), null);
   const outro = await comPasta(t, { safeStorage: falso('kwallet6', { encryptStringAsync: quebrar }) });
-  assert.equal(await outro.cofre.guardar('segredo-de-teste'), false);
+  assert.equal(await outro.cofre.guardar('hostinger', 'segredo-de-teste'), false);
   assert.deepEqual(await fs.readdir(outro.pasta), []);
 });
