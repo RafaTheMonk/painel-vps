@@ -62,16 +62,87 @@ jobs:
         if: always()
         with: { name: fotos-linux, path: fotos, retention-days: 3 }
 
-  # Só o que passou nas provas chega ao rascunho de release.
+  # A versão de teste passa pela prova no emulador. A de distribuição sai sem assinatura: a chave não fica no GitHub.
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { api: [29, 36] }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm test
+      - run: ./gradlew --no-daemon assembleDebug assembleRelease lintRelease
+        working-directory: android
+      - name: Ligar o emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          imagem="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          (yes || true) | "$sdk/sdkmanager" --install emulator platform-tools "$imagem" > /dev/null
+          echo no | "$sdk/avdmanager" create avd -n prova -k "$imagem" -d pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulador.log 2>&1 &
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Provar no emulador
+        run: node provas/prova-android.mjs android/app/build/outputs/apk/debug/app-debug.apk --fotos fotos
+      - uses: actions/upload-artifact@v7
+        if: matrix.api == 36
+        with: { name: android-sem-assinatura, path: android/app/build/outputs/apk/release/app-release-unsigned.apk, retention-days: 3, compression-level: 0, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "fotos-android-${{ matrix.api }}", path: fotos, retention-days: 3 }
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: node movel/montar.mjs ios/pagina
+      - name: Provar no simulador
+        run: |
+          xcodebuild -version
+          aparelho=$(xcrun simctl list devices available -j | node -e 'const d = JSON.parse(require("fs").readFileSync(0)).devices; console.log(Object.keys(d).filter(k => k.includes("iOS")).sort().reverse().flatMap(k => d[k]).find(a => a.name.startsWith("iPhone")).udid)')
+          xcrun simctl boot "$aparelho" && xcrun simctl bootstatus "$aparelho"
+          set -o pipefail
+          xcodebuild test -project ios/PainelVPS.xcodeproj -scheme PainelVPS -destination "id=$aparelho" \
+            -derivedDataPath ios/build -resultBundlePath ios/build/prova.xcresult | grep -E "error:|warning:|Test Case|\*\*|Executed"
+      - name: Guardar as fotos
+        if: always()
+        run: xcrun xcresulttool export attachments --path ios/build/prova.xcresult --output-path fotos
+      - name: Montar o pacote sem assinatura
+        run: |
+          xcodebuild build -quiet -project ios/PainelVPS.xcodeproj -scheme PainelVPS -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO
+          versao=$(node -p 'require("./package.json").version')
+          mkdir -p saida/Payload && cp -R ios/build/Build/Products/Release-iphoneos/PainelVPS.app saida/Payload/
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' saida/Payload/PainelVPS.app/Info.plist)" = "$versao"
+          test -f saida/Payload/PainelVPS.app/pagina/web/celular.js
+          cd saida && zip -qry "PainelVPS-$versao-iphone-sem-assinatura.ipa" Payload && rm -r Payload
+      - uses: actions/upload-artifact@v7
+        with: { name: ios, path: saida/*.ipa, retention-days: 3, compression-level: 0, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: fotos-ios, path: fotos, retention-days: 3 }
+
+  # Só o que passou nas provas chega ao rascunho de release. O APK entra depois, assinado fora daqui.
   publicar:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, linux]
+    needs: [windows, linux, android, ios]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v8
-        with: { path: saida, pattern: "{windows,linux}", merge-multiple: true }
+        with: { path: saida, pattern: "{windows,linux,ios}", merge-multiple: true }
       - run: |
           cd saida && sha256sum * > SHA256SUMS
           gh release create "$GITHUB_REF_NAME" * --draft --title "Painel VPS ${GITHUB_REF_NAME#v}" --verify-tag
