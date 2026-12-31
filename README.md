@@ -91,4 +91,9 @@ Os pacotes são montados, instalados e provados no Windows e no Linux pelo GitHu
 
 ## Licença
 
-GPL-3.0. Projeto pessoal, sem vínculo com a Hostinger.
+GPL-3.0. Projeto independente, sem vínculo com a Hostinger.
+
+<img src="icone/britos-software.png" width="48" align="left" alt="">
+
+Um produto **Brito's Software**, de Rafael Brito.<br>
+© 2026 Brito's Software
