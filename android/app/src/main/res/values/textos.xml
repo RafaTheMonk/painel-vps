@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nome">Painel VPS</string>
+    <string name="webview_antiga">O Android System WebView deste aparelho está desatualizado, e o Painel VPS precisa dele. Atualize pela Play Store e abra de novo.</string>
+</resources>

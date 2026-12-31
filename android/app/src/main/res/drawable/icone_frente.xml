@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mesmo desenho de icone/painel-vps.svg, reduzido para caber no recorte redondo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.15" android:scaleY="0.15" android:translateX="15.6" android:translateY="15.6">
+        <path android:fillColor="#223650" android:pathData="M112,104h288a20,20 0 0,1 20,20v40a20,20 0 0,1 -20,20h-288a20,20 0 0,1 -20,-20v-40a20,20 0 0,1 20,-20z" />
+        <path android:fillColor="#223650" android:pathData="M112,328h288a20,20 0 0,1 20,20v40a20,20 0 0,1 -20,20h-288a20,20 0 0,1 -20,-20v-40a20,20 0 0,1 20,-20z" />
+        <path android:fillColor="#0aac23" android:pathData="M118,144a14,14 0 1,1 28,0a14,14 0 1,1 -28,0z" />
+        <path android:fillColor="#0aac23" android:pathData="M118,368a14,14 0 1,1 28,0a14,14 0 1,1 -28,0z" />
+        <path android:fillColor="#5f7696" android:pathData="M298,134h76a10,10 0 0,1 10,10v0a10,10 0 0,1 -10,10h-76a10,10 0 0,1 -10,-10v-0a10,10 0 0,1 10,-10z" />
+        <path android:fillColor="#5f7696" android:pathData="M298,358h76a10,10 0 0,1 10,10v0a10,10 0 0,1 -10,10h-76a10,10 0 0,1 -10,-10v-0a10,10 0 0,1 10,-10z" />
+        <path android:strokeColor="#5aa9ff" android:strokeWidth="26" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M84,256h92l32,-52 48,104 40,-76 20,24h112" />
+    </group>
+</vector>
