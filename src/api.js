@@ -18,9 +18,24 @@ function criarApi({ buscar, agora = Date.now }) {
   let token = null;
   let cache = new Map();
   let conhecidas = new Set();
+  let pausa = null; // { ate, falha }, enquanto a Hostinger pede para esperar
+
+  // A Hostinger responde 429 em dois casos: pedidos demais em um minuto, ou vários tokens errados
+  // seguidos, que bloqueiam por até uma hora. Insistir só aumenta a espera.
+  function criarPausa(r, mensagem = '') {
+    const segundos = Number(r.headers?.get('retry-after')) || 60;
+    const minutos = Math.ceil(segundos / 60);
+    const espera = minutos === 1 ? '1 minuto' : `${minutos} minutos`;
+    const falha = /authentication/i.test(mensagem)
+      ? new Falha('bloqueado', `A Hostinger bloqueou novas tentativas depois de vários tokens errados. Confira o token e tente de novo em ${espera}.`)
+      : new Falha('limite', `A Hostinger pediu para esperar ${espera}. O painel tenta de novo sozinho.`);
+    pausa = { ate: agora() + segundos * 1000, falha };
+    return falha;
+  }
 
   async function ler(caminho) {
     if (!token) throw new Falha('sem_token', 'Informe o token da Hostinger.');
+    if (pausa && agora() < pausa.ate) throw pausa.falha;
     let r;
     try {
       r = await buscar(BASE + caminho, {
@@ -35,13 +50,14 @@ function criarApi({ buscar, agora = Date.now }) {
       throw new Falha('rede', 'Não consegui falar com a Hostinger. Confira a internet.');
     }
     if (r.status === 401) throw new Falha('token_recusado', 'A Hostinger recusou o token. Ele pode ter vencido ou ter sido apagado.');
-    if (r.status === 429) throw new Falha('limite', 'A Hostinger pediu para esperar um pouco. O painel tenta de novo sozinho.');
     let corpo;
     try {
       corpo = await r.json();
     } catch {
+      if (r.status === 429) throw criarPausa(r);
       throw new Falha('api', `A Hostinger respondeu algo inesperado (HTTP ${r.status}).`);
     }
+    if (r.status === 429) throw criarPausa(r, corpo?.message);
     if (!r.ok) throw new Falha('api', `A Hostinger respondeu HTTP ${r.status}. ${corpo?.message ?? ''}`.trim());
     return corpo;
   }
@@ -115,7 +131,7 @@ function criarApi({ buscar, agora = Date.now }) {
       await item.andamento;
     } catch (e) {
       if (!(e instanceof Falha)) throw new Falha('api', 'A Hostinger mandou dados num formato que o painel não conhece.');
-      if (item.em && ['rede', 'limite', 'api'].includes(e.codigo)) return { dados: item.dados, em: item.em, aviso: e.message };
+      if (item.em && ['rede', 'limite', 'bloqueado', 'api'].includes(e.codigo)) return { dados: item.dados, em: item.em, aviso: e.message };
       throw e;
     }
     return { dados: item.dados, em: item.em };
@@ -125,6 +141,7 @@ function criarApi({ buscar, agora = Date.now }) {
     token = novo;
     cache = new Map();
     conhecidas = new Set();
+    pausa = null;
   }
 
   return { pedir, definirToken };

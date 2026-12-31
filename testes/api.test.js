@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { criarApi } = require('../src/api');
 const exemplo = require('../src/exemplo');
 
-const resposta = (corpo, status = 200) => ({ status, ok: status < 400, json: async () => corpo });
+const resposta = (corpo, status = 200, cabecalhos = {}) => ({ status, ok: status < 400, headers: new Headers(cabecalhos), json: async () => corpo });
 const VPS = [{ id: 7, hostname: 'quitanda-da-ladeira', plan: 'KVM 1', state: 'running', cpus: 1, memory: 4096, disk: 51200, bandwidth: 4096000, ipv4: null, template: null }];
 
 // API falsa: um mapa de "fim do endereço" para resposta, com registro do que foi pedido.
@@ -95,6 +95,27 @@ test('limite de pedidos, erro da API e resposta que não é JSON viram mensagens
   for (const [r, esperado] of casos) {
     await assert.rejects(montar({ '/virtual-machines': r }).api.pedir('maquinas'), codigo(esperado));
   }
+});
+
+test('bloqueio por token errado explica o motivo, respeita a espera e deixa tentar outro token', async () => {
+  let r = resposta({ message: 'Too many failed authentication attempts.' }, 429, { 'retry-after': '2539' });
+  const { api, pedidos, relogio } = montar({ '/virtual-machines': () => r });
+  await assert.rejects(api.pedir('maquinas'), e => e.codigo === 'bloqueado' && /43 minutos/.test(e.message));
+  relogio.agora += 60 * 1000;
+  await assert.rejects(api.pedir('maquinas'), codigo('bloqueado'));
+  assert.equal(pedidos.length, 1);
+  r = resposta(VPS);
+  relogio.agora += 2539 * 1000;
+  await api.pedir('maquinas');
+  assert.equal(pedidos.length, 2);
+
+  r = resposta({ message: 'Too many failed authentication attempts.' }, 429);
+  relogio.agora += 61 * 1000;
+  assert.match((await api.pedir('maquinas')).aviso, /1 minuto/);
+  r = resposta(VPS);
+  api.definirToken('outro-token-de-teste-123');
+  await api.pedir('maquinas');
+  assert.equal(pedidos.length, 4);
 });
 
 test('métricas saem em ordem e sem ponto sem horário', async () => {
