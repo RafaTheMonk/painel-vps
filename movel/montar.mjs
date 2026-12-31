@@ -5,7 +5,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const RAIZ = path.join(import.meta.dirname, '..');
-const MODULOS = ['src/api.js', 'src/acoes.js', 'src/exemplo.js', 'movel/ponte.js'];
+const MODULOS = ['src/api.js', 'src/acoes.js', 'src/servicos/hostinger.js', 'src/servicos/digitalocean.js', 'src/servicos.js', 'src/exemplo.js', 'movel/ponte.js'];
 
 export async function juntar() {
   const { version } = JSON.parse(await readFile(path.join(RAIZ, 'package.json'), 'utf8'));

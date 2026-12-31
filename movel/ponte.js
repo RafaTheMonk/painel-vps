@@ -1,8 +1,9 @@
 'use strict';
-// Liga a página à casca do celular. A casca guarda o token, põe ele no cabeçalho e faz o pedido:
-// daqui sai só o caminho, e o token guardado nunca volta para a página.
-const { criarApi, BASE } = require('../src/api');
+// Liga a página à casca do celular. A casca guarda os tokens, escolhe o do serviço pelo endereço, põe no cabeçalho
+// e faz o pedido: daqui sai só o endereço, e o token guardado nunca volta para a página.
+const { criarApi } = require('../src/api');
 const { criarAcoes } = require('../src/acoes');
+const servicos = require('../src/servicos');
 const exemplo = require('../src/exemplo');
 const { version } = require('../package.json');
 
@@ -25,7 +26,7 @@ const casca = (nome, valor = '') => iphone
 
 // Mesmo formato do fetch, só com o que src/api.js usa. Desvio conta como falha, igual no computador.
 async function buscar(endereco) {
-  const { status, corpo, espera } = await casca('buscar', endereco.slice(BASE.length));
+  const { status, corpo, espera } = await casca('buscar', endereco);
   if (!status || (status >= 300 && status < 400)) throw new Error('sem resposta');
   return {
     status, ok: status < 300,
@@ -34,24 +35,28 @@ async function buscar(endereco) {
   };
 }
 
-const api = criarApi({ buscar });
-const real = {
-  pedir: api.pedir,
-  definirToken(token) {
-    if (token !== GUARDADO) casca('token', token ?? '');
-    api.definirToken(token && GUARDADO);
-  },
-};
-const ficticia = criarApi({ buscar: exemplo });
-ficticia.definirToken('exemplo');
+const clientes = servicos.map(servico => {
+  const api = criarApi({ servico, buscar });
+  return {
+    servico,
+    ficticia: exemplo(servico),
+    real: {
+      pedir: api.pedir,
+      definirToken(token) {
+        if (token !== GUARDADO) casca('token', servico.id + ' ' + (token ?? ''));
+        api.definirToken(token && GUARDADO);
+      },
+    },
+  };
+});
 
 window.painel = criarAcoes({
-  real, ficticia, versao: version,
+  clientes, versao: version,
   cofre: {
     disponivel: () => casca('cofre'),
-    ler: async () => await casca('ler') ? GUARDADO : null,
-    guardar: () => casca('guardar'),
-    apagar: () => casca('apagar'),
+    ler: async servico => await casca('ler', servico) ? GUARDADO : null,
+    guardar: servico => casca('guardar', servico),
+    apagar: servico => casca('apagar', servico),
   },
   abrirLink: endereco => casca('abrir', endereco),
 });
