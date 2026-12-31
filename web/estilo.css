@@ -45,6 +45,7 @@ header { display: flex; justify-content: space-between; align-items: flex-start;
 .link:hover { color: var(--texto); }
 .acoes { display: flex; align-items: center; gap: 14px; }
 footer { margin-top: 20px; text-align: center; }
+.marca { display: flex; align-items: center; justify-content: center; gap: 8px; }
 select { font: inherit; font-size: 13px; padding: 7px 10px; color: inherit; background: var(--superficie); border: 1px solid var(--borda); border-radius: 8px; max-width: 100%; }
 
 .filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }

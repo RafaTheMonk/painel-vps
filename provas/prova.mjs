@@ -61,6 +61,7 @@ try {
   await ate('tela do token', () => visivel('entrada'));
   await dormir(400);
   await foto('entrada');
+  assert.equal(await js(`[...document.querySelectorAll('.marca')].filter(m => m.textContent.includes("Brito's Software") && m.querySelector('img').naturalWidth).length`), 2, 'falta a assinatura');
   assert.equal(await js('typeof require + typeof process'), 'undefinedundefined', 'a página não pode enxergar o Node');
   console.log('ok  abre na tela do token, com a página isolada');
 
