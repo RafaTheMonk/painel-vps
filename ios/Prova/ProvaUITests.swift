@@ -69,6 +69,10 @@ final class ProvaUITests: XCTestCase {
             app.webViews.switches[periodo].tap() // é assim que o iOS lê um botão com aria-pressed
             esperar(texto("% em " + periodo), "cartões de " + periodo)
         }
+        sleep(1) // a página muda antes de a tela redesenhar
+        XCTAssertEqual(app.webViews.switches["7 dias"].value as? String, "1")
+        XCTAssertEqual(app.webViews.switches["24 horas"].value as? String, "0")
+        XCTAssertFalse(texto("% em 24 horas").exists, "sobrou cartão do período anterior")
         foto("ios-painel")
 
         app.webViews.buttons["Usar meu token"].tap()
