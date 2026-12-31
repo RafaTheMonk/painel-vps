@@ -1,0 +1,77 @@
+name: pacotes
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["**.md", "docs/**"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run pacote -- --win
+      - name: Instalar, provar e desinstalar
+        shell: pwsh
+        run: |
+          Start-Process (Get-Item saida\*-instalador.exe) -ArgumentList '/S' -Wait
+          $pasta = "$env:LOCALAPPDATA\Programs\painel-vps"
+          node provas/prova.mjs "$pasta\Painel VPS.exe" --fotos fotos
+          if ($LASTEXITCODE) { exit 1 }
+          Start-Process "$pasta\Uninstall Painel VPS.exe" -ArgumentList '/S' -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path "$pasta\Painel VPS.exe"); $i++) { Start-Sleep 1 }
+          if (Test-Path "$pasta\Painel VPS.exe") { throw 'a desinstalação deixou o programa' }
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: saida/*-instalador.exe, retention-days: 3, compression-level: 0, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: fotos-windows, path: fotos, retention-days: 3 }
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run pacote -- --linux
+      - name: Provar o AppImage
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy xvfb
+          chmod +x saida/*.AppImage
+          xvfb-run -a node provas/prova.mjs "$(ls "$PWD"/saida/*.AppImage)" --fotos fotos
+      - name: Instalar o deb e provar
+        run: |
+          sudo apt-get install -qy ./saida/*.deb
+          xvfb-run -a node provas/prova.mjs painel-vps
+      - uses: actions/upload-artifact@v7
+        with: { name: linux, path: "saida/PainelVPS-*", retention-days: 3, compression-level: 0, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: fotos-linux, path: fotos, retention-days: 3 }
+
+  # Só o que passou nas provas chega ao rascunho de release.
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: saida, pattern: "{windows,linux}", merge-multiple: true }
+      - run: |
+          cd saida && sha256sum * > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" * --draft --title "Painel VPS ${GITHUB_REF_NAME#v}" --verify-tag
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
