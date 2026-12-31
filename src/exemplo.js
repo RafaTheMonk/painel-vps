@@ -1,6 +1,7 @@
 'use strict';
 // Dados inventados, para conhecer o painel sem ter VPS nem token.
-// Imita a API da Hostinger: entra o endereço, sai uma resposta igual à do fetch.
+// Imita a API de cada serviço: entra o endereço, sai uma resposta igual à do fetch.
+const { criarApi } = require('./api');
 
 const GB = 1024 ** 3;
 
@@ -49,8 +50,7 @@ const conteiner = (name, image, cpu, mb, extra) => ({
   stats: { cpu_percentage: cpu, memory_used: mb * 1024 ** 2 }, ...extra,
 });
 
-function responder(caminho) {
-  const url = new URL(caminho);
+function hostinger(url) {
   const p = url.pathname;
   const id = Number(p.match(/virtual-machines\/(\d+)/)?.[1]);
   if (p.endsWith('/metrics')) return metricas(id, url.searchParams.get('period'));
@@ -77,4 +77,53 @@ function responder(caminho) {
   ];
 }
 
-module.exports = async caminho => ({ status: 200, ok: true, json: async () => responder(caminho) });
+// A DigitalOcean manda uma série por métrica, com os valores em texto e a CPU em segundos acumulados por modo.
+function serieDigitalOcean(url) {
+  const nome = url.pathname.split('/').at(-1);
+  const inicio = Number(url.searchParams.get('start')), fim = Number(url.searchParams.get('end'));
+  const passo = Math.max(120, Math.round((fim - inicio) / 700 / 60) * 60);
+  const sorteio = sorteador(nome.length + passo);
+  const modos = { idle: 90000, iowait: 12, system: 900, user: 2400 };
+  const cpu = Object.fromEntries(Object.keys(modos).map(m => [m, []]));
+  const valores = [];
+  for (let t = Math.ceil(inicio / passo) * passo; t <= fim; t += passo) {
+    const dia = Math.sin((t % 86400) / 86400 * 2 * Math.PI - 2);
+    if (nome === 'cpu') {
+      const uso = 0.14 + 0.06 * dia + 0.05 * sorteio() + (sorteio() < 0.01 ? 0.45 : 0);
+      const gasto = { idle: 1 - uso, iowait: 0, system: uso * 0.3, user: uso * 0.7 };
+      for (const m of Object.keys(modos)) cpu[m].push([t, String((modos[m] += gasto[m] * passo).toFixed(2))]);
+    } else {
+      valores.push([t, String({
+        memory_total: 2 * GB, memory_available: (0.9 - 0.15 * dia - 0.05 * sorteio()) * GB,
+        filesystem_size: 48 * GB, filesystem_free: (29 - 2 * (t - inicio) / (fim - inicio)) * GB,
+        bandwidth: (url.searchParams.get('direction') === 'inbound' ? 0.12 : 0.34) * (1.2 + dia + sorteio()),
+      }[nome])]);
+    }
+  }
+  const metric = nome.startsWith('filesystem') ? { device: '/dev/vda1', fstype: 'ext4', mountpoint: '/' } : {};
+  const result = nome === 'cpu' ? Object.entries(cpu).map(([mode, values]) => ({ metric: { mode }, values })) : [{ metric, values: valores }];
+  return { status: 'success', data: { resultType: 'matrix', result } };
+}
+
+function digitalocean(url) {
+  const p = url.pathname;
+  if (p.startsWith('/v2/monitoring/')) return serieDigitalOcean(url);
+  if (p.endsWith('/backups')) return { backups: [2, 9].map(d => ({ id: d, created_at: haDias(d), size_gigabytes: 3.4 })) };
+  if (p.endsWith('/actions')) return { actions: [[6, 'reboot'], [21, 'snapshot'], [40, 'create']].map(([d, type]) => ({ id: d, type, status: 'completed', started_at: haDias(d) })) };
+  return { links: {}, droplets: [{
+    id: 1, name: 'blog.exemplo', size_slug: 's-1vcpu-2gb', status: 'active', vcpus: 1, memory: 2048, disk: 50,
+    image: { distribution: 'Debian', name: '13 x64' }, networks: { v4: [{ ip_address: '198.51.100.7', type: 'public' }] },
+  }] };
+}
+
+const RESPOSTAS = { hostinger, digitalocean };
+
+const responder = servico => async endereco => ({ status: 200, ok: true, json: async () => RESPOSTAS[servico.id](new URL(endereco)) });
+
+// Um cliente de src/api.js que só conhece os dados inventados do serviço.
+module.exports = servico => {
+  const api = criarApi({ servico, buscar: responder(servico) });
+  api.definirToken('exemplo');
+  return api;
+};
+module.exports.responder = responder;

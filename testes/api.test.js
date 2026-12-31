@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { criarApi } = require('../src/api');
-const exemplo = require('../src/exemplo');
+const hostinger = require('../src/servicos/hostinger');
 
 const resposta = (corpo, status = 200, cabecalhos = {}) => ({ status, ok: status < 400, headers: new Headers(cabecalhos), json: async () => corpo });
 const VPS = [{ id: 7, hostname: 'quitanda-da-ladeira', plan: 'KVM 1', state: 'running', cpus: 1, memory: 4096, disk: 51200, bandwidth: 4096000, ipv4: null, template: null }];
@@ -12,6 +12,7 @@ function montar(mapa) {
   const pedidos = [];
   const relogio = { agora: 1e12 };
   const api = criarApi({
+    servico: hostinger,
     agora: () => relogio.agora,
     buscar: async (url, opcoes) => {
       pedidos.push({ url, opcoes });
@@ -136,17 +137,16 @@ test('Docker: sistema sem suporte tem mensagem própria e falta de consumo não 
   assert.equal(dados[0].cpu, null);
 });
 
-test('dados de exemplo atendem todas as telas', async () => {
-  const api = criarApi({ buscar: exemplo });
-  api.definirToken('exemplo');
-  const { dados } = await api.pedir('maquinas');
-  assert.equal(dados.length, 2);
-  for (const { id } of dados) {
-    for (const rota of ['docker', 'picos', 'backups', 'acoes']) assert.ok(Array.isArray((await api.pedir(rota, { id })).dados));
-    for (const periodo of ['daily', 'weekly', 'monthly', '6months']) {
-      for (const p of (await api.pedir('metricas', { id, periodo })).dados) {
-        assert.ok(p.cpu_usage.avg > 0 && p.cpu_usage.max <= 100 && p.memory.used_max < p.memory.total);
-      }
-    }
-  }
+test('picos, backups e ações saem no formato comum', async () => {
+  const { api } = montar({
+    '/virtual-machines': resposta(VPS),
+    '/cpu-usage-processes': resposta([{ command: 'node a.js', percentage: 71.5, created_at: '2026-12-01T10:00:00Z' }]),
+    '/backups': resposta({ data: [{ id: 1, size: 2048, created_at: '2026-12-02T10:00:00Z' }] }),
+    '/actions': resposta({ data: ['success', 'error', 'sent'].map((state, id) => ({ id, name: id ? 'vps_restart' : 'backup_create', state, created_at: '2026-12-03T10:00:00Z' })) }),
+  });
+  await api.pedir('maquinas');
+  const ler = async rota => (await api.pedir(rota, { id: 7 })).dados;
+  assert.deepEqual(await ler('picos'), [{ quando: '2026-12-01T10:00:00Z', cpu: 71.5, processo: 'node a.js' }]);
+  assert.deepEqual(await ler('backups'), [{ quando: '2026-12-02T10:00:00Z', bytes: 2048 * 1024 }]);
+  assert.deepEqual((await ler('acoes')).map(a => [a.nome, a.situacao]), [['Backup criado', 'certo'], ['vps_restart', 'erro'], ['vps_restart', 'andamento']]);
 });
