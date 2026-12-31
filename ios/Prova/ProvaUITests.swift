@@ -28,8 +28,25 @@ final class ProvaUITests: XCTestCase {
         campo.typeText(token + "\n")
     }
 
+    private func abrirExemplo() {
+        app.launch()
+        let exemplo = app.webViews.buttons["Não tenho VPS, quero ver com dados de exemplo"]
+        esperar(exemplo, "botão do exemplo")
+        exemplo.tap()
+        esperar(texto("loja.exemplo"), "painel de exemplo")
+    }
+
+    /// Roda à parte, com o simulador já no tema escuro. Quem confere a cor é provas/tema-ios.sh.
+    func testEscuro() {
+        abrirExemplo()
+        sleep(1)
+        foto("ios-escuro")
+        app.swipeUp()
+        sleep(1)
+        foto("ios-escuro-graficos")
+    }
+
     func testTelas() {
-        XCUIDevice.shared.appearance = .light
         app.launch()
         esperar(texto("Token da API da Hostinger"), "tela do token")
         esperar(texto("Um produto Brito's Software"), "assinatura")
@@ -47,26 +64,13 @@ final class ProvaUITests: XCTestCase {
         foto("ios-recusado")
 
         app.terminate()
-        app.launch()
-        let exemplo = app.webViews.buttons["Não tenho VPS, quero ver com dados de exemplo"]
-        esperar(exemplo, "botão do exemplo")
-        exemplo.tap()
-        esperar(texto("loja.exemplo"), "painel de exemplo")
+        abrirExemplo()
         for periodo in ["30 dias", "6 meses", "24 horas", "7 dias"] {
             app.webViews.switches[periodo].tap() // é assim que o iOS lê um botão com aria-pressed
             esperar(texto("% em " + periodo), "cartões de " + periodo)
         }
         foto("ios-painel")
 
-        XCUIDevice.shared.appearance = .dark
-        sleep(2)
-        XCTAssertTrue(texto("loja.exemplo").exists, "mudar o tema não pode recarregar a página")
-        app.swipeUp()
-        sleep(1)
-        foto("ios-escuro")
-        XCUIDevice.shared.appearance = .light
-        app.swipeDown()
-        app.swipeDown()
         app.webViews.buttons["Usar meu token"].tap()
         esperar(texto("Token da API da Hostinger"), "volta para a tela do token")
     }

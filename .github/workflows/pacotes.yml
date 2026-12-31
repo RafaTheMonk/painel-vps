@@ -116,11 +116,19 @@ jobs:
           aparelho=$(xcrun simctl list devices available -j | node -e 'const d = JSON.parse(require("fs").readFileSync(0)).devices; console.log(Object.keys(d).filter(k => k.includes("iOS")).sort().reverse().flatMap(k => d[k]).find(a => a.name.startsWith("iPhone")).udid)')
           xcrun simctl boot "$aparelho" && xcrun simctl bootstatus "$aparelho"
           set -o pipefail
-          xcodebuild test -project ios/PainelVPS.xcodeproj -scheme PainelVPS -destination "id=$aparelho" \
-            -derivedDataPath ios/build -resultBundlePath ios/build/prova.xcresult | grep -E "error:|warning:|Test Case|\*\*|Executed"
+          provar() {
+            xcodebuild "$1" -project ios/PainelVPS.xcodeproj -scheme PainelVPS -destination "id=$aparelho" \
+              -derivedDataPath ios/build -resultBundlePath "ios/build/$2.xcresult" "$3" | grep -E "error:|Test Case|\*\*|Executed"
+          }
+          provar test claro -skip-testing:Prova/ProvaUITests/testEscuro
+          provas/tema-ios.sh "$aparelho" ios/build/Build/Products/Debug-iphonesimulator/PainelVPS.app fotos
+          provar test-without-building escuro -only-testing:Prova/ProvaUITests/testEscuro
       - name: Guardar as fotos
         if: always()
-        run: xcrun xcresulttool export attachments --path ios/build/prova.xcresult --output-path fotos
+        run: |
+          for r in claro escuro; do
+            [ ! -d "ios/build/$r.xcresult" ] || xcrun xcresulttool export attachments --path "ios/build/$r.xcresult" --output-path "fotos/$r"
+          done
       - name: Montar o pacote sem assinatura
         run: |
           xcodebuild build -quiet -project ios/PainelVPS.xcodeproj -scheme PainelVPS -configuration Release \
