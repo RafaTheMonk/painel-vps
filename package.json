@@ -1,7 +1,7 @@
 {
   "name": "painel-vps",
   "productName": "Painel VPS",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Métricas da sua VPS da Hostinger numa janela, no Windows e no Linux. Só leitura.",
   "license": "GPL-3.0-only",
