@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel VPS</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="entrada" class="entrada" hidden>
+  <img src="../icone/painel-vps.svg" width="64" height="64" alt="">
+  <h1>Painel VPS</h1>
+  <p class="fraco">As métricas da sua VPS da Hostinger numa janela.</p>
+  <form id="formulario" class="bloco">
+    <label for="token">Token da API da Hostinger</label>
+    <input id="token" type="password" autocomplete="off" spellcheck="false" required aria-describedby="erro-entrada">
+    <p id="erro-entrada" class="erro" role="alert" hidden></p>
+    <label class="lembrar"><input id="lembrar" type="checkbox" checked> Lembrar neste computador</label>
+    <p id="sem-cofre" class="fraco" hidden>Este sistema não tem um cofre de senhas ativo, então o painel pede o token toda vez que abrir.</p>
+    <button id="botao-entrar" class="principal">Entrar</button>
+    <button id="botao-pagina" type="button" class="link">Criar um token no site da Hostinger</button>
+  </form>
+  <div class="bloco cuidado">
+    <h2>Antes de colar</h2>
+    <p>A Hostinger mostra o token uma vez só, na hora de criar. Escolha um prazo de validade.</p>
+    <p>O token tem as mesmas permissões da sua conta: quem tiver ele pode mexer na sua VPS. O painel só faz consultas, guarda o token criptografado neste computador e fala direto com a Hostinger, sem servidor no meio.</p>
+  </div>
+  <button id="botao-exemplo" type="button" class="link">Não tenho VPS, quero ver com dados de exemplo</button>
+</main>
+
+<main id="tela" hidden>
+  <header>
+    <div>
+      <h1 id="nome"></h1>
+      <p id="ficha" class="fraco"></p>
+    </div>
+    <div class="acoes">
+      <span id="estado"></span>
+      <button id="botao-sair" type="button" class="link">Trocar token</button>
+    </div>
+  </header>
+
+  <p id="exemplo" class="faixa" hidden>Dados de exemplo, inventados. Nada aqui veio de uma VPS de verdade.</p>
+  <p id="aviso" class="faixa" role="status" hidden></p>
+
+  <div id="conteudo" hidden>
+    <div class="filtros">
+      <select id="maquinas" aria-label="VPS" hidden></select>
+      <div id="periodos" role="group" aria-label="Período"></div>
+      <span id="atualizado" class="fraco"></span>
+    </div>
+    <section id="cartoes" class="cartoes" aria-label="Situação atual"></section>
+    <section id="graficos" class="graficos" aria-label="Gráficos do período"></section>
+    <section class="bloco"><h2>Contêineres Docker</h2><div id="docker"></div></section>
+    <section class="bloco"><h2>Processos nos picos de CPU</h2>
+      <p class="fraco">A Hostinger só registra quando a CPU é limitada por uso alto. Guarda os 3 últimos registros em 30 dias.</p>
+      <div id="picos"></div></section>
+    <div class="par">
+      <section class="bloco"><h2>Backups</h2><div id="backups"></div></section>
+      <section class="bloco"><h2>Últimas ações na VPS</h2><div id="acoes"></div></section>
+    </div>
+  </div>
+  <footer class="fraco">
+    <span id="versao"></span> · Projeto pessoal, sem vínculo com a Hostinger ·
+    <button id="botao-projeto" type="button" class="link">Código no GitHub</button>
+  </footer>
+</main>
+<script src="graficos.js"></script>
+<script src="painel.js"></script>
+</body>
+</html>
