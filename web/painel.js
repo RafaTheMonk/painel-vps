@@ -174,6 +174,7 @@ async function atualizar() {
     if (minha !== rodada) return;
     if (e instanceof Error) console.error(e);
     if (['sem_token', 'token_recusado'].includes(e.erro)) return mostrarEntrada(e.mensagem);
+    if (!maquina) $('nome').textContent = 'Painel VPS';
     avisar(e.mensagem ?? 'O painel teve um problema. Feche e abra de novo.');
   } finally {
     if (minha === rodada) {
